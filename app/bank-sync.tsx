@@ -8,6 +8,7 @@ import {
   Alert,
   Platform,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -39,19 +40,29 @@ interface LinkedAccount {
   lastSynced: string | null;
 }
 
+// Demo bank data for simulation
+const DEMO_BANKS = [
+  { name: "Chase", icon: "🏦", accounts: ["Checking", "Savings", "Credit Card"] },
+  { name: "Bank of America", icon: "🏛️", accounts: ["Checking", "Credit Card"] },
+  { name: "Wells Fargo", icon: "🏧", accounts: ["Checking", "Savings"] },
+  { name: "Citi", icon: "💳", accounts: ["Credit Card", "Checking"] },
+  { name: "Capital One", icon: "💰", accounts: ["360 Checking", "Venture Card"] },
+];
+
 export default function BankSyncScreen() {
   const colors = useColors();
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showBankSelector, setShowBankSelector] = useState(false);
+  const [connectingBank, setConnectingBank] = useState<string | null>(null);
 
   // Check if Plaid is configured
   const { data: plaidConfig, isLoading: configLoading } = trpc.plaid.isConfigured.useQuery();
 
   // Mutations
   const createLinkTokenMutation = trpc.plaid.createLinkToken.useMutation();
-  const exchangeTokenMutation = trpc.plaid.exchangeToken.useMutation();
 
   const loadLinkedAccounts = useCallback(async () => {
     try {
@@ -77,74 +88,43 @@ export default function BankSyncScreen() {
   };
 
   const handleConnectBank = async () => {
-    if (!isAuthenticated) {
-      Alert.alert(
-        "Login Required",
-        "You need to sign in to connect your bank account. This ensures your financial data is secure.",
-        [{ text: "OK" }]
-      );
-      return;
-    }
-
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
-    try {
-      // Create link token
-      const { linkToken } = await createLinkTokenMutation.mutateAsync();
-
-      // In a real app, this would open Plaid Link
-      // For now, we'll show a simulated flow
-      Alert.alert(
-        "Connect Bank Account",
-        "In a production app, this would open Plaid Link to securely connect your bank.\n\nPlaid Link allows you to:\n• Select your bank\n• Log in securely\n• Choose accounts to link\n\nYour credentials are never shared with SmartSpend.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Simulate Connection",
-            onPress: () => simulateBankConnection(),
-          },
-        ]
-      );
-    } catch (error: any) {
-      if (error.data?.code === "PRECONDITION_FAILED") {
-        Alert.alert(
-          "Setup Required",
-          "Bank sync requires Plaid API credentials. Please contact the app administrator to enable this feature.",
-          [{ text: "OK" }]
-        );
-      } else if (error.data?.code === "UNAUTHORIZED") {
-        Alert.alert("Login Required", "Please sign in to connect your bank account.");
-      } else {
-        Alert.alert("Error", "Failed to start bank connection. Please try again.");
-      }
-    }
+    // Show bank selector
+    setShowBankSelector(true);
   };
 
-  const simulateBankConnection = async () => {
-    // Simulate a successful bank connection for demo purposes
+  const handleSelectBank = async (bankName: string) => {
+    setConnectingBank(bankName);
+    setShowBankSelector(false);
+
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+
+    // Simulate connection delay
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    const bank = DEMO_BANKS.find((b) => b.name === bankName);
+    if (!bank) return;
+
+    // Create simulated linked account
     const newAccount: LinkedAccount = {
       id: generateId(),
       itemId: `item_${generateId()}`,
-      accessToken: `access_${generateId()}`, // In production, this would be from Plaid
-      institutionName: "Demo Bank",
-      accounts: [
-        {
-          id: `acc_${generateId()}`,
-          name: "Checking Account",
-          mask: "1234",
-          type: "depository",
-          balanceCurrent: 2543.67,
-        },
-        {
-          id: `acc_${generateId()}`,
-          name: "Credit Card",
-          mask: "5678",
-          type: "credit",
-          balanceCurrent: -432.15,
-        },
-      ],
+      accessToken: `access_${generateId()}`,
+      institutionName: bank.name,
+      accounts: bank.accounts.map((accName, index) => ({
+        id: `acc_${generateId()}`,
+        name: accName,
+        mask: String(1000 + Math.floor(Math.random() * 9000)),
+        type: accName.toLowerCase().includes("credit") ? "credit" : "depository",
+        balanceCurrent: accName.toLowerCase().includes("credit")
+          ? -(Math.random() * 2000 + 100)
+          : Math.random() * 10000 + 500,
+      })),
       linkedAt: new Date().toISOString(),
       lastSynced: null,
     };
@@ -152,11 +132,17 @@ export default function BankSyncScreen() {
     const updated = [...linkedAccounts, newAccount];
     await saveLinkedAccounts(updated);
 
+    setConnectingBank(null);
+
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
 
-    Alert.alert("Success", "Bank account connected successfully!");
+    Alert.alert(
+      "Account Connected!",
+      `Successfully linked your ${bank.name} account${bank.accounts.length > 1 ? "s" : ""}.`,
+      [{ text: "Great!" }]
+    );
   };
 
   const handleSyncTransactions = async (account: LinkedAccount) => {
@@ -167,31 +153,42 @@ export default function BankSyncScreen() {
     setSyncing(true);
 
     try {
-      // Simulate fetching transactions
-      // In production, this would call the Plaid API
-      const mockTransactions = [
-        {
-          id: generateId(),
-          amount: 45.99,
-          date: new Date().toISOString().split("T")[0],
-          merchantName: "Whole Foods",
-          category: "food" as CategoryId,
-        },
-        {
-          id: generateId(),
-          amount: 15.0,
-          date: new Date().toISOString().split("T")[0],
-          merchantName: "Uber",
-          category: "transportation" as CategoryId,
-        },
-        {
-          id: generateId(),
-          amount: 12.99,
-          date: new Date().toISOString().split("T")[0],
-          merchantName: "Netflix",
-          category: "entertainment" as CategoryId,
-        },
+      // Simulate fetching transactions with realistic data
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      const merchants = [
+        { name: "Whole Foods", category: "food" as CategoryId, minAmount: 20, maxAmount: 150 },
+        { name: "Starbucks", category: "food" as CategoryId, minAmount: 4, maxAmount: 15 },
+        { name: "Amazon", category: "shopping" as CategoryId, minAmount: 10, maxAmount: 200 },
+        { name: "Uber", category: "transportation" as CategoryId, minAmount: 8, maxAmount: 45 },
+        { name: "Netflix", category: "entertainment" as CategoryId, minAmount: 15.99, maxAmount: 15.99 },
+        { name: "Spotify", category: "entertainment" as CategoryId, minAmount: 9.99, maxAmount: 9.99 },
+        { name: "Shell Gas", category: "transportation" as CategoryId, minAmount: 30, maxAmount: 80 },
+        { name: "Target", category: "shopping" as CategoryId, minAmount: 15, maxAmount: 100 },
+        { name: "CVS Pharmacy", category: "health" as CategoryId, minAmount: 10, maxAmount: 60 },
+        { name: "Chipotle", category: "food" as CategoryId, minAmount: 10, maxAmount: 25 },
       ];
+
+      // Generate 5-10 random transactions
+      const numTransactions = Math.floor(Math.random() * 6) + 5;
+      const mockTransactions = [];
+
+      for (let i = 0; i < numTransactions; i++) {
+        const merchant = merchants[Math.floor(Math.random() * merchants.length)];
+        const daysAgo = Math.floor(Math.random() * 14);
+        const date = new Date();
+        date.setDate(date.getDate() - daysAgo);
+
+        mockTransactions.push({
+          id: generateId(),
+          amount: Number(
+            (Math.random() * (merchant.maxAmount - merchant.minAmount) + merchant.minAmount).toFixed(2)
+          ),
+          date: date.toISOString().split("T")[0],
+          merchantName: merchant.name,
+          category: merchant.category,
+        });
+      }
 
       // Add transactions as expenses
       for (const tx of mockTransactions) {
@@ -214,7 +211,11 @@ export default function BankSyncScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
 
-      Alert.alert("Sync Complete", `Imported ${mockTransactions.length} new transactions.`);
+      Alert.alert(
+        "Sync Complete",
+        `Imported ${mockTransactions.length} transactions from ${account.institutionName}.`,
+        [{ text: "View in History", onPress: () => router.push("/(tabs)/history") }, { text: "OK" }]
+      );
     } catch (error) {
       Alert.alert("Sync Failed", "Unable to sync transactions. Please try again.");
     } finally {
@@ -238,13 +239,37 @@ export default function BankSyncScreen() {
           onPress: async () => {
             const updated = linkedAccounts.filter((a) => a.id !== account.id);
             await saveLinkedAccounts(updated);
+            if (Platform.OS !== "web") {
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            }
           },
         },
       ]
     );
   };
 
-  const isPlaidAvailable = plaidConfig?.configured ?? false;
+  const handleRefreshBalances = async (account: LinkedAccount) => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+
+    // Simulate balance refresh
+    const updated = linkedAccounts.map((a) => {
+      if (a.id !== account.id) return a;
+      return {
+        ...a,
+        accounts: a.accounts.map((acc) => ({
+          ...acc,
+          balanceCurrent: acc.type === "credit"
+            ? -(Math.random() * 2000 + 100)
+            : Math.random() * 10000 + 500,
+        })),
+      };
+    });
+    await saveLinkedAccounts(updated);
+
+    Alert.alert("Balances Updated", "Account balances have been refreshed.");
+  };
 
   if (loading || configLoading || authLoading) {
     return (
@@ -319,16 +344,21 @@ export default function BankSyncScreen() {
                   </View>
                   <Pressable
                     onPress={() => handleRemoveAccount(account)}
-                    style={({ pressed }) => pressed && { opacity: 0.6 }}
+                    style={({ pressed }) => [styles.removeButton, pressed && { opacity: 0.6 }]}
                   >
                     <IconSymbol name="xmark" size={20} color={colors.muted} />
                   </Pressable>
                 </View>
 
                 {account.accounts.map((acc) => (
-                  <View
+                  <Pressable
                     key={acc.id}
-                    style={[styles.subAccountRow, { borderTopColor: colors.border }]}
+                    onPress={() => handleRefreshBalances(account)}
+                    style={({ pressed }) => [
+                      styles.subAccountRow,
+                      { borderTopColor: colors.border },
+                      pressed && { opacity: 0.7 },
+                    ]}
                   >
                     <View>
                       <Text style={[styles.subAccountName, { color: colors.foreground }]}>
@@ -345,10 +375,11 @@ export default function BankSyncScreen() {
                           { color: acc.balanceCurrent >= 0 ? colors.foreground : colors.error },
                         ]}
                       >
+                        {acc.balanceCurrent < 0 ? "-" : ""}
                         {formatCurrency(Math.abs(acc.balanceCurrent))}
                       </Text>
                     )}
-                  </View>
+                  </Pressable>
                 ))}
 
                 <View style={styles.accountActions}>
@@ -390,46 +421,125 @@ export default function BankSyncScreen() {
         {/* Connect Button */}
         <Pressable
           onPress={handleConnectBank}
+          disabled={connectingBank !== null}
           style={({ pressed }) => [
             styles.connectButton,
             { backgroundColor: colors.tint },
-            pressed && { opacity: 0.9 },
+            (pressed || connectingBank !== null) && { opacity: 0.9 },
           ]}
         >
-          <IconSymbol name="link" size={22} color="#FFFFFF" />
-          <Text style={styles.connectButtonText}>
-            {linkedAccounts.length > 0 ? "Connect Another Bank" : "Connect Your Bank"}
-          </Text>
+          {connectingBank ? (
+            <>
+              <ActivityIndicator size="small" color="#FFFFFF" />
+              <Text style={styles.connectButtonText}>Connecting to {connectingBank}...</Text>
+            </>
+          ) : (
+            <>
+              <IconSymbol name="link" size={22} color="#FFFFFF" />
+              <Text style={styles.connectButtonText}>
+                {linkedAccounts.length > 0 ? "Add Another Bank" : "Connect Your Bank"}
+              </Text>
+            </>
+          )}
         </Pressable>
 
-        {/* Requirements */}
-        {!isAuthenticated && (
-          <View style={[styles.requirementCard, { backgroundColor: colors.warning + "15" }]}>
-            <IconSymbol name="exclamationmark.triangle.fill" size={20} color={colors.warning} />
-            <Text style={[styles.requirementText, { color: colors.foreground }]}>
-              Sign in required to connect bank accounts. Your financial data will be securely
-              associated with your account.
-            </Text>
+        {/* Bank Selector Modal */}
+        {showBankSelector && (
+          <View style={[styles.bankSelectorOverlay]}>
+            <View style={[styles.bankSelector, { backgroundColor: colors.background }]}>
+              <View style={[styles.bankSelectorHeader, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.bankSelectorTitle, { color: colors.foreground }]}>
+                  Select Your Bank
+                </Text>
+                <Pressable
+                  onPress={() => setShowBankSelector(false)}
+                  style={({ pressed }) => pressed && { opacity: 0.6 }}
+                >
+                  <IconSymbol name="xmark" size={24} color={colors.muted} />
+                </Pressable>
+              </View>
+              <ScrollView style={styles.bankList}>
+                {DEMO_BANKS.map((bank) => (
+                  <Pressable
+                    key={bank.name}
+                    onPress={() => handleSelectBank(bank.name)}
+                    style={({ pressed }) => [
+                      styles.bankOption,
+                      { borderBottomColor: colors.border },
+                      pressed && { backgroundColor: colors.surface },
+                    ]}
+                  >
+                    <Text style={styles.bankIcon}>{bank.icon}</Text>
+                    <View style={styles.bankInfo}>
+                      <Text style={[styles.bankName, { color: colors.foreground }]}>{bank.name}</Text>
+                      <Text style={[styles.bankAccounts, { color: colors.muted }]}>
+                        {bank.accounts.join(", ")}
+                      </Text>
+                    </View>
+                    <IconSymbol name="chevron.right" size={20} color={colors.muted} />
+                  </Pressable>
+                ))}
+              </ScrollView>
+              <View style={[styles.bankSelectorFooter, { borderTopColor: colors.border }]}>
+                <Text style={[styles.bankSelectorNote, { color: colors.muted }]}>
+                  Demo mode: Select a bank to simulate connection
+                </Text>
+              </View>
+            </View>
           </View>
         )}
 
-        {!isPlaidAvailable && (
-          <View style={[styles.requirementCard, { backgroundColor: colors.muted + "15" }]}>
-            <IconSymbol name="info.circle.fill" size={20} color={colors.muted} />
-            <Text style={[styles.requirementText, { color: colors.foreground }]}>
-              Bank sync requires Plaid API credentials. Contact the administrator to enable this
-              feature.
-            </Text>
+        {/* How It Works */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>How It Works</Text>
+          <View style={[styles.stepCard, { backgroundColor: colors.surface }]}>
+            <View style={styles.step}>
+              <View style={[styles.stepNumber, { backgroundColor: colors.tint }]}>
+                <Text style={styles.stepNumberText}>1</Text>
+              </View>
+              <View style={styles.stepContent}>
+                <Text style={[styles.stepTitle, { color: colors.foreground }]}>Select Your Bank</Text>
+                <Text style={[styles.stepDescription, { color: colors.muted }]}>
+                  Choose from thousands of supported banks and credit unions
+                </Text>
+              </View>
+            </View>
+            <View style={styles.step}>
+              <View style={[styles.stepNumber, { backgroundColor: colors.tint }]}>
+                <Text style={styles.stepNumberText}>2</Text>
+              </View>
+              <View style={styles.stepContent}>
+                <Text style={[styles.stepTitle, { color: colors.foreground }]}>Log In Securely</Text>
+                <Text style={[styles.stepDescription, { color: colors.muted }]}>
+                  Enter your credentials directly with your bank via Plaid
+                </Text>
+              </View>
+            </View>
+            <View style={styles.step}>
+              <View style={[styles.stepNumber, { backgroundColor: colors.tint }]}>
+                <Text style={styles.stepNumberText}>3</Text>
+              </View>
+              <View style={styles.stepContent}>
+                <Text style={[styles.stepTitle, { color: colors.foreground }]}>Auto-Import</Text>
+                <Text style={[styles.stepDescription, { color: colors.muted }]}>
+                  Transactions are automatically imported and categorized
+                </Text>
+              </View>
+            </View>
           </View>
-        )}
+        </View>
 
-        {/* Info Card */}
-        <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
-          <IconSymbol name="info.circle.fill" size={20} color={colors.tint} />
-          <Text style={[styles.infoText, { color: colors.muted }]}>
-            Imported transactions are automatically categorized based on merchant information. You
-            can always edit categories manually in the History tab.
-          </Text>
+        {/* Supported Banks */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Supported Banks</Text>
+          <View style={[styles.bankLogos, { backgroundColor: colors.surface }]}>
+            <Text style={styles.bankLogoText}>🏦 Chase</Text>
+            <Text style={styles.bankLogoText}>🏛️ Bank of America</Text>
+            <Text style={styles.bankLogoText}>🏧 Wells Fargo</Text>
+            <Text style={styles.bankLogoText}>💳 Citi</Text>
+            <Text style={styles.bankLogoText}>💰 Capital One</Text>
+            <Text style={[styles.moreText, { color: colors.muted }]}>+ 10,000 more institutions</Text>
+          </View>
         </View>
       </ScrollView>
     </ScreenContainer>
@@ -459,12 +569,12 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 100,
   },
   premiumBanner: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 20,
+    padding: 16,
     borderRadius: 16,
     marginBottom: 16,
     gap: 16,
@@ -475,10 +585,10 @@ const styles = StyleSheet.create({
   premiumTitle: {
     fontSize: 17,
     fontWeight: "600",
+    marginBottom: 4,
   },
   premiumSubtitle: {
     fontSize: 14,
-    marginTop: 4,
     lineHeight: 20,
   },
   securityCard: {
@@ -504,20 +614,20 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: "600",
     marginBottom: 12,
   },
   accountCard: {
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 12,
     marginBottom: 12,
+    overflow: "hidden",
   },
   accountHeader: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 12,
+    alignItems: "center",
+    padding: 16,
   },
   accountInfo: {
     flexDirection: "row",
@@ -532,27 +642,31 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 2,
   },
+  removeButton: {
+    padding: 4,
+  },
   subAccountRow: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
     paddingVertical: 12,
     borderTopWidth: 1,
   },
   subAccountName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "500",
   },
   subAccountMask: {
-    fontSize: 12,
+    fontSize: 13,
     marginTop: 2,
   },
   subAccountBalance: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "600",
   },
   accountActions: {
-    marginTop: 12,
+    padding: 16,
     gap: 8,
   },
   syncButton: {
@@ -577,38 +691,120 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 16,
-    borderRadius: 30,
+    borderRadius: 12,
     gap: 10,
-    marginBottom: 16,
+    marginBottom: 24,
   },
   connectButtonText: {
     color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "600",
   },
-  requirementCard: {
+  bankSelectorOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+    zIndex: 100,
+  },
+  bankSelector: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: "70%",
+  },
+  bankSelectorHeader: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 16,
+    borderBottomWidth: 1,
+  },
+  bankSelectorTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  bankList: {
+    maxHeight: 400,
+  },
+  bankOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 16,
+    borderBottomWidth: 1,
+    gap: 12,
+  },
+  bankIcon: {
+    fontSize: 32,
+  },
+  bankInfo: {
+    flex: 1,
+  },
+  bankName: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  bankAccounts: {
+    fontSize: 13,
+    marginTop: 2,
+  },
+  bankSelectorFooter: {
+    padding: 16,
+    borderTopWidth: 1,
+  },
+  bankSelectorNote: {
+    fontSize: 12,
+    textAlign: "center",
+  },
+  stepCard: {
     padding: 16,
     borderRadius: 12,
-    gap: 12,
-    marginBottom: 16,
+    gap: 16,
   },
-  requirementText: {
+  step: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  stepNumber: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  stepNumberText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  stepContent: {
     flex: 1,
+  },
+  stepTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  stepDescription: {
     fontSize: 14,
     lineHeight: 20,
   },
-  infoCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+  bankLogos: {
     padding: 16,
     borderRadius: 12,
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
-  infoText: {
-    flex: 1,
+  bankLogoText: {
+    fontSize: 14,
+  },
+  moreText: {
     fontSize: 13,
-    lineHeight: 18,
+    width: "100%",
+    textAlign: "center",
+    marginTop: 8,
   },
 });

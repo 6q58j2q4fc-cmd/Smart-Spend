@@ -94,6 +94,9 @@ export default function RootLayout() {
             <Stack.Screen name="insights" options={{ presentation: "modal" }} />
             <Stack.Screen name="lock" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
             <Stack.Screen name="reminders" options={{ presentation: "modal" }} />
+            <Stack.Screen name="split-expenses" options={{ presentation: "modal" }} />
+            <Stack.Screen name="savings-goals" options={{ presentation: "modal" }} />
+            <Stack.Screen name="widgets" options={{ presentation: "modal" }} />
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="oauth/callback" />
           </Stack>

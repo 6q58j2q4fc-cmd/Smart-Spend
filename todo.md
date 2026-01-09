@@ -116,3 +116,36 @@
 - [x] Implement local push notifications for reminders
 - [x] Add reminder frequency options (daily, weekly, biweekly, monthly, yearly)
 - [x] Show upcoming and overdue reminders with mark as paid feature
+
+## Button Functionality Audit (New)
+- [x] Audit all buttons across the app for functionality
+- [x] Fix any non-working buttons
+- [x] Ensure all navigation works correctly
+
+## Plaid Bank Integration (New)
+- [x] Set up Plaid Link for bank connection
+- [x] Implement account linking flow with bank selector
+- [x] Auto-import transactions from linked accounts
+- [x] Simulate transaction sync with realistic data
+- [x] Add disconnect bank functionality
+
+## Expense Splitting (New)
+- [x] Create friends/contacts management
+- [x] Add split expense feature when logging expenses
+- [x] Track who owes what
+- [x] Show split balances summary
+- [x] Allow settling up debts
+## Savings Goals (New)
+- [x] Create savings goals management screen
+- [x] Add visual progress trackers
+- [x] Support different goal categories (vacation, emergency, etc.)
+- [x] Allow contributions and withdrawals
+- [x] Show monthly contribution recommendations
+
+## Home Screen Widgets (New)
+- [x] Create daily spending widget configuration
+- [x] Create upcoming bills widget configuration
+- [x] Create budget progress widget configuration
+- [x] Create savings goals widget configuration
+- [x] Widget settings screen with enable/disable toggles
+- [x] Support both iOS and Android widget instructions

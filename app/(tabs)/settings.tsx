@@ -276,7 +276,7 @@ export default function SettingsScreen() {
             onPress={() => router.push("/reminders" as any)}
             style={({ pressed }) => [
               styles.settingRow,
-              { borderBottomWidth: 0 },
+              { borderBottomColor: colors.border },
               pressed && { opacity: 0.7 },
             ]}
           >
@@ -286,6 +286,60 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.settingRight}>
               <Text style={[styles.settingValue, { color: colors.muted }]}>Set payment alerts</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/split-expenses" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomColor: colors.border },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="person.2.fill" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Split Expenses</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Track shared costs</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/savings-goals" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomColor: colors.border },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="target" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Savings Goals</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Track your targets</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/widgets" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomWidth: 0 },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="apps.iphone" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Home Screen Widgets</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Quick access</Text>
               <IconSymbol name="chevron.right" size={16} color={colors.muted} />
             </View>
           </Pressable>

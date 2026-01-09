@@ -67,6 +67,8 @@ const MAPPING = {
   "arrow.down": "arrow-downward",
   "chart.bar.fill": "bar-chart",
   "alarm.fill": "alarm",
+  "target": "gps-fixed",
+  "apps.iphone": "widgets",
   "bell.badge.fill": "notifications-active",
   "repeat": "repeat",
 } as IconMapping;
