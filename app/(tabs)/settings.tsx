@@ -10,7 +10,7 @@ import {
   Platform,
   Linking,
 } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 import * as Haptics from "expo-haptics";
 
 import { ScreenContainer } from "@/components/screen-container";
@@ -172,6 +172,64 @@ export default function SettingsScreen() {
               </Text>
             </View>
           </View>
+        </View>
+
+        {/* Quick Actions */}
+        <Text style={[styles.sectionHeader, { color: colors.muted }]}>MANAGE</Text>
+        <View style={[styles.section, { backgroundColor: colors.surface }]}>
+          <Pressable
+            onPress={() => router.push("/budgets" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomColor: colors.border },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="chart.pie.fill" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Budgets</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Set limits</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/subscriptions" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomColor: colors.border },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="arrow.triangle.2.circlepath" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Subscriptions</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Track recurring</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/bank-sync" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomWidth: 0 },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="building.columns.fill" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Bank Sync</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Connect accounts</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
         </View>
 
         {/* Preferences */}

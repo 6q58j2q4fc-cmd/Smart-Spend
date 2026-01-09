@@ -65,3 +65,26 @@
 - [x] Generate custom app logo
 - [x] Update app.config.ts with branding
 - [x] Update splash screen assets
+
+## Budget Alerts (New)
+- [x] Create budget management screen
+- [x] Allow setting budget limits per category
+- [x] Implement push notification service
+- [x] Send alerts when spending approaches budget (80%)
+- [x] Send alerts when spending exceeds budget (100%)
+- [x] Add budget progress indicators in dashboard
+
+## Recurring Expense Detection (New)
+- [x] Analyze expense patterns to detect subscriptions
+- [x] Identify recurring vendors and amounts
+- [x] Create subscriptions management screen
+- [x] Show potential savings from cancellations
+- [x] Add AI insights for subscription recommendations
+
+## Bank Sync Integration (New)
+- [x] Set up Plaid API integration on backend
+- [x] Create bank connection flow UI
+- [x] Implement account linking with Plaid Link
+- [x] Auto-import transactions from linked accounts
+- [x] Sync and categorize imported transactions
+- [x] Add premium feature gate for bank sync (requires login)

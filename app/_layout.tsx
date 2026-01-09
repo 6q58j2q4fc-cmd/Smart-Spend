@@ -87,6 +87,9 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="scanner" options={{ presentation: "modal" }} />
+            <Stack.Screen name="budgets" options={{ presentation: "modal" }} />
+            <Stack.Screen name="subscriptions" options={{ presentation: "modal" }} />
+            <Stack.Screen name="bank-sync" options={{ presentation: "modal" }} />
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="oauth/callback" />
           </Stack>

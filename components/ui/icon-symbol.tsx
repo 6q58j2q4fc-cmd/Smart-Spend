@@ -56,6 +56,10 @@ const MAPPING = {
   "doc.text.fill": "description",
   "photo.fill": "photo",
   "qrcode": "qr-code",
+  "building.columns.fill": "account-balance",
+  "arrow.triangle.2.circlepath": "sync",
+  "link": "link",
+  "lock.fill": "lock",
 } as IconMapping;
 
 /**

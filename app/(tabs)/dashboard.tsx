@@ -7,7 +7,7 @@ import {
   StyleSheet,
   RefreshControl,
 } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -20,6 +20,7 @@ import {
   formatCurrency,
 } from "@/lib/types";
 import { getExpenses, getCategoryTotals, getMonthlyTotal } from "@/lib/expense-store";
+import { getBudgetsWithProgress, checkBudgetsAndNotify, BudgetWithProgress } from "@/lib/budget-store";
 
 interface CategoryData {
   id: CategoryId;
@@ -34,6 +35,7 @@ export default function DashboardScreen() {
   const [monthlyTotal, setMonthlyTotal] = useState(0);
   const [categoryData, setCategoryData] = useState<CategoryData[]>([]);
   const [recentExpenses, setRecentExpenses] = useState<Expense[]>([]);
+  const [budgets, setBudgets] = useState<BudgetWithProgress[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -63,6 +65,11 @@ export default function DashboardScreen() {
       return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
     });
     setRecentExpenses(thisMonth.slice(0, 5));
+
+    // Load budgets and check for alerts
+    const budgetsData = await getBudgetsWithProgress();
+    setBudgets(budgetsData);
+    await checkBudgetsAndNotify();
   }, []);
 
   useFocusEffect(
@@ -106,6 +113,71 @@ export default function DashboardScreen() {
             </Text>
           )}
         </View>
+
+        {/* Budget Progress */}
+        {budgets.length > 0 && (
+          <Pressable
+            onPress={() => router.push("/budgets" as any)}
+            style={({ pressed }) => [
+              styles.section,
+              { backgroundColor: colors.surface },
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Budget Status</Text>
+              <IconSymbol name="chevron.right" size={18} color={colors.muted} />
+            </View>
+            {budgets.slice(0, 3).map((budget) => {
+              const statusColor = budget.status === "exceeded" ? colors.error : budget.status === "warning" ? colors.warning : colors.success;
+              const categoryName = budget.category === "total" ? "Total" : CATEGORIES.find((c) => c.id === budget.category)?.name || budget.category;
+              return (
+                <View key={budget.id} style={styles.budgetRow}>
+                  <View style={styles.budgetInfo}>
+                    <Text style={[styles.budgetName, { color: colors.foreground }]}>{categoryName}</Text>
+                    <Text style={[styles.budgetAmounts, { color: colors.muted }]}>
+                      {formatCurrency(budget.spent)} / {formatCurrency(budget.amount)}
+                    </Text>
+                  </View>
+                  <View style={styles.budgetProgress}>
+                    <View style={[styles.budgetBar, { backgroundColor: colors.border }]}>
+                      <View
+                        style={[
+                          styles.budgetFill,
+                          { backgroundColor: statusColor, width: `${Math.min(budget.percentage, 100)}%` },
+                        ]}
+                      />
+                    </View>
+                    <Text style={[styles.budgetPercent, { color: statusColor }]}>
+                      {budget.percentage.toFixed(0)}%
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
+          </Pressable>
+        )}
+
+        {/* Add Budget CTA */}
+        {budgets.length === 0 && (
+          <Pressable
+            onPress={() => router.push("/budgets" as any)}
+            style={({ pressed }) => [
+              styles.addBudgetCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <IconSymbol name="plus.circle.fill" size={24} color={colors.tint} />
+            <View style={styles.addBudgetText}>
+              <Text style={[styles.addBudgetTitle, { color: colors.foreground }]}>Set a Budget</Text>
+              <Text style={[styles.addBudgetSubtitle, { color: colors.muted }]}>
+                Get alerts when approaching spending limits
+              </Text>
+            </View>
+            <IconSymbol name="chevron.right" size={18} color={colors.muted} />
+          </Pressable>
+        )}
 
         {/* Category Breakdown */}
         {categoryData.length > 0 ? (
@@ -408,5 +480,71 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 8,
     lineHeight: 16,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  budgetRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+  },
+  budgetInfo: {
+    flex: 1,
+  },
+  budgetName: {
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  budgetAmounts: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  budgetProgress: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: 120,
+  },
+  budgetBar: {
+    flex: 1,
+    height: 6,
+    borderRadius: 3,
+    overflow: "hidden",
+    marginRight: 8,
+  },
+  budgetFill: {
+    height: "100%",
+    borderRadius: 3,
+  },
+  budgetPercent: {
+    fontSize: 12,
+    fontWeight: "600",
+    width: 35,
+    textAlign: "right",
+  },
+  addBudgetCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    marginBottom: 16,
+    gap: 12,
+  },
+  addBudgetText: {
+    flex: 1,
+  },
+  addBudgetTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  addBudgetSubtitle: {
+    fontSize: 13,
+    marginTop: 2,
   },
 });
