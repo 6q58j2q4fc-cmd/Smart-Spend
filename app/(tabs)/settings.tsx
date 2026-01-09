@@ -18,6 +18,13 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useColors } from "@/hooks/use-colors";
 import { UserSettings, formatCurrency } from "@/lib/types";
 import { getSettings, saveSettings, clearAllData, getExpenses } from "@/lib/expense-store";
+import {
+  isBiometricEnabled,
+  setBiometricEnabled,
+  checkBiometricCapabilities,
+  getBiometricDisplayName,
+  BiometricCapabilities,
+} from "@/lib/biometric-store";
 
 const CURRENCIES = [
   { code: "USD", symbol: "$", name: "US Dollar" },
@@ -32,12 +39,20 @@ export default function SettingsScreen() {
   const colors = useColors();
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [expenseCount, setExpenseCount] = useState(0);
+  const [biometricEnabled, setBiometricEnabledState] = useState(false);
+  const [biometricCapabilities, setBiometricCapabilities] = useState<BiometricCapabilities | null>(null);
 
   const loadSettings = useCallback(async () => {
     const data = await getSettings();
     setSettings(data);
     const expenses = await getExpenses();
     setExpenseCount(expenses.length);
+    
+    // Load biometric settings
+    const biometricOn = await isBiometricEnabled();
+    setBiometricEnabledState(biometricOn);
+    const caps = await checkBiometricCapabilities();
+    setBiometricCapabilities(caps);
   }, []);
 
   useFocusEffect(
@@ -139,6 +154,32 @@ export default function SettingsScreen() {
     );
   };
 
+  const handleBiometricToggle = async (enabled: boolean) => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    
+    if (enabled && biometricCapabilities && !biometricCapabilities.isEnrolled) {
+      Alert.alert(
+        "Biometric Not Set Up",
+        "Please set up Face ID or Touch ID in your device settings first.",
+        [{ text: "OK" }]
+      );
+      return;
+    }
+    
+    await setBiometricEnabled(enabled);
+    setBiometricEnabledState(enabled);
+    
+    if (enabled) {
+      Alert.alert(
+        "Biometric Lock Enabled",
+        `Your app will now require ${biometricCapabilities ? getBiometricDisplayName(biometricCapabilities.biometryType) : "biometric authentication"} to access.`,
+        [{ text: "OK" }]
+      );
+    }
+  };
+
   if (!settings) {
     return (
       <ScreenContainer>
@@ -217,7 +258,7 @@ export default function SettingsScreen() {
             onPress={() => router.push("/bank-sync" as any)}
             style={({ pressed }) => [
               styles.settingRow,
-              { borderBottomWidth: 0 },
+              { borderBottomColor: colors.border },
               pressed && { opacity: 0.7 },
             ]}
           >
@@ -227,6 +268,24 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.settingRight}>
               <Text style={[styles.settingValue, { color: colors.muted }]}>Connect accounts</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/reminders" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomWidth: 0 },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="alarm.fill" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Bill Reminders</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Set payment alerts</Text>
               <IconSymbol name="chevron.right" size={16} color={colors.muted} />
             </View>
           </Pressable>
@@ -255,7 +314,7 @@ export default function SettingsScreen() {
             </View>
           </Pressable>
 
-          <View style={[styles.settingRow, { borderBottomWidth: 0 }]}>
+          <View style={[styles.settingRow, { borderBottomColor: colors.border }]}>
             <View style={styles.settingLeft}>
               <IconSymbol name="bell.fill" size={22} color={colors.tint} />
               <Text style={[styles.settingLabel, { color: colors.foreground }]}>Notifications</Text>
@@ -267,6 +326,33 @@ export default function SettingsScreen() {
               thumbColor="#FFFFFF"
             />
           </View>
+
+          {/* Biometric Lock */}
+          {biometricCapabilities?.isAvailable && (
+            <View style={[styles.settingRow, { borderBottomWidth: 0 }]}>
+              <View style={styles.settingLeft}>
+                <IconSymbol
+                  name={biometricCapabilities.biometryType === "facial" ? "faceid" : "touchid"}
+                  size={22}
+                  color={colors.tint}
+                />
+                <View>
+                  <Text style={[styles.settingLabel, { color: colors.foreground }]}>
+                    {getBiometricDisplayName(biometricCapabilities.biometryType)}
+                  </Text>
+                  <Text style={[styles.settingSubLabel, { color: colors.muted }]}>
+                    Require authentication to open app
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                value={biometricEnabled}
+                onValueChange={handleBiometricToggle}
+                trackColor={{ false: colors.border, true: colors.tint }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
+          )}
         </View>
 
         {/* Data Management */}
@@ -432,6 +518,10 @@ const styles = StyleSheet.create({
   },
   settingLabel: {
     fontSize: 16,
+  },
+  settingSubLabel: {
+    fontSize: 12,
+    marginTop: 2,
   },
   settingRight: {
     flexDirection: "row",

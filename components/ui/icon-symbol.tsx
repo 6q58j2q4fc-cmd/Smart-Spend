@@ -60,6 +60,15 @@ const MAPPING = {
   "arrow.triangle.2.circlepath": "sync",
   "link": "link",
   "lock.fill": "lock",
+  "faceid": "face",
+  "touchid": "fingerprint",
+  "lightbulb.fill": "lightbulb",
+  "arrow.up": "arrow-upward",
+  "arrow.down": "arrow-downward",
+  "chart.bar.fill": "bar-chart",
+  "alarm.fill": "alarm",
+  "bell.badge.fill": "notifications-active",
+  "repeat": "repeat",
 } as IconMapping;
 
 /**

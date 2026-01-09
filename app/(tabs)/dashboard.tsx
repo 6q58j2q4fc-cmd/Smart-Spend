@@ -104,15 +104,28 @@ export default function DashboardScreen() {
         </View>
 
         {/* Total Spent Card */}
-        <View style={[styles.totalCard, { backgroundColor: colors.tint }]}>
-          <Text style={styles.totalLabel}>Total Spent This Month</Text>
+        <Pressable
+          onPress={() => router.push("/insights" as any)}
+          style={({ pressed }) => [
+            styles.totalCard,
+            { backgroundColor: colors.tint },
+            pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] },
+          ]}
+        >
+          <View style={styles.totalCardHeader}>
+            <Text style={styles.totalLabel}>Total Spent This Month</Text>
+            <View style={styles.insightsBadge}>
+              <IconSymbol name="chart.bar.fill" size={14} color="#FFFFFF" />
+              <Text style={styles.insightsBadgeText}>Insights</Text>
+            </View>
+          </View>
           <Text style={styles.totalAmount}>{formatCurrency(monthlyTotal)}</Text>
           {categoryData.length > 0 && (
             <Text style={styles.totalSubtext}>
-              Across {categoryData.length} {categoryData.length === 1 ? "category" : "categories"}
+              Across {categoryData.length} {categoryData.length === 1 ? "category" : "categories"} • Tap for trends
             </Text>
           )}
-        </View>
+        </Pressable>
 
         {/* Budget Progress */}
         {budgets.length > 0 && (
@@ -331,6 +344,25 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 24,
     marginBottom: 16,
+  },
+  totalCardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  insightsBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.2)",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 4,
+  },
+  insightsBadgeText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#FFFFFF",
   },
   totalLabel: {
     fontSize: 14,

@@ -90,6 +90,10 @@ export default function RootLayout() {
             <Stack.Screen name="budgets" options={{ presentation: "modal" }} />
             <Stack.Screen name="subscriptions" options={{ presentation: "modal" }} />
             <Stack.Screen name="bank-sync" options={{ presentation: "modal" }} />
+            <Stack.Screen name="assistant" options={{ presentation: "modal" }} />
+            <Stack.Screen name="insights" options={{ presentation: "modal" }} />
+            <Stack.Screen name="lock" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
+            <Stack.Screen name="reminders" options={{ presentation: "modal" }} />
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="oauth/callback" />
           </Stack>

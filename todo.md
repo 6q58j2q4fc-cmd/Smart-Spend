@@ -88,3 +88,31 @@
 - [x] Auto-import transactions from linked accounts
 - [x] Sync and categorize imported transactions
 - [x] Add premium feature gate for bank sync (requires login)
+
+## AI Chatbot Assistant (New)
+- [x] Create AI assistant screen for customer service help
+- [x] Implement tutorial guidance for app features
+- [x] Add natural language Q&A about budgeting tips
+- [x] Integrate with server-side LLM for intelligent responses
+- [x] Add quick action buttons for common help topics
+
+## Spending Insights (New)
+- [x] Create insights screen with spending trends
+- [x] Implement weekly spending comparison chart
+- [x] Implement monthly spending comparison chart
+- [x] Show spending trends over time
+- [x] Add category-wise trend analysis
+
+## Biometric Lock (New)
+- [x] Implement Face ID / Touch ID authentication
+- [x] Add biometric lock toggle in settings
+- [x] Create lock screen UI
+- [x] Auto-lock when app goes to backgroundcation failures gracefully
+- [ ] Store biometric preference securely
+
+## Expense Reminders (New)
+- [x] Create reminders management screen
+- [x] Allow setting reminders for recurring bills
+- [x] Implement local push notifications for reminders
+- [x] Add reminder frequency options (daily, weekly, biweekly, monthly, yearly)
+- [x] Show upcoming and overdue reminders with mark as paid feature

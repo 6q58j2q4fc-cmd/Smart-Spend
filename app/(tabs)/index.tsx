@@ -213,15 +213,26 @@ export default function ChatScreen() {
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>SmartSpend</Text>
-          <Pressable
-            onPress={() => router.push("/scanner" as any)}
-            style={({ pressed }) => [
-              styles.headerButton,
-              pressed && { opacity: 0.6 },
-            ]}
-          >
-            <IconSymbol name="camera.fill" size={24} color={colors.tint} />
-          </Pressable>
+          <View style={styles.headerButtons}>
+            <Pressable
+              onPress={() => router.push("/assistant" as any)}
+              style={({ pressed }) => [
+                styles.headerButton,
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              <IconSymbol name="message.fill" size={22} color={colors.tint} />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push("/scanner" as any)}
+              style={({ pressed }) => [
+                styles.headerButton,
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              <IconSymbol name="camera.fill" size={24} color={colors.tint} />
+            </Pressable>
+          </View>
         </View>
 
         {/* Messages */}
@@ -300,6 +311,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "700",
+  },
+  headerButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
   headerButton: {
     padding: 8,
