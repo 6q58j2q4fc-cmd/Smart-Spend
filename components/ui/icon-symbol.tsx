@@ -9,21 +9,57 @@ type IconMapping = Record<SymbolViewProps["name"], ComponentProps<typeof Materia
 type IconSymbolName = keyof typeof MAPPING;
 
 /**
- * Add your SF Symbols to Material Icons mappings here.
- * - see Material Icons in the [Icons Directory](https://icons.expo.fyi).
- * - see SF Symbols in the [SF Symbols](https://developer.apple.com/sf-symbols/) app.
+ * SF Symbols to Material Icons mappings for SmartSpend Tracker
  */
 const MAPPING = {
+  // Tab bar icons
   "house.fill": "home",
+  "message.fill": "chat",
+  "chart.pie.fill": "pie-chart",
+  "clock.fill": "history",
+  "gearshape.fill": "settings",
+  // Action icons
   "paperplane.fill": "send",
-  "chevron.left.forwardslash.chevron.right": "code",
+  "camera.fill": "camera-alt",
+  "mic.fill": "mic",
+  "plus.circle.fill": "add-circle",
+  "trash.fill": "delete",
+  "pencil": "edit",
+  "xmark": "close",
+  "checkmark": "check",
   "chevron.right": "chevron-right",
+  "chevron.left": "chevron-left",
+  "magnifyingglass": "search",
+  "line.3.horizontal.decrease": "filter-list",
+  "arrow.up.doc": "upload-file",
+  "square.and.arrow.up": "share",
+  // Category icons
+  "cart.fill": "shopping-cart",
+  "fork.knife": "restaurant",
+  "car.fill": "directions-car",
+  "film.fill": "movie",
+  "house": "home",
+  "heart.fill": "favorite",
+  "airplane": "flight",
+  "creditcard.fill": "credit-card",
+  "dollarsign.circle.fill": "attach-money",
+  "tag.fill": "local-offer",
+  // Status icons
+  "bell.fill": "notifications",
+  "info.circle.fill": "info",
+  "exclamationmark.triangle.fill": "warning",
+  "checkmark.circle.fill": "check-circle",
+  // Misc
+  "person.fill": "person",
+  "moon.fill": "dark-mode",
+  "sun.max.fill": "light-mode",
+  "doc.text.fill": "description",
+  "photo.fill": "photo",
+  "qrcode": "qr-code",
 } as IconMapping;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
- * This ensures a consistent look across platforms, and optimal resource usage.
- * Icon `name`s are based on SF Symbols and require manual mapping to Material Icons.
  */
 export function IconSymbol({
   name,
