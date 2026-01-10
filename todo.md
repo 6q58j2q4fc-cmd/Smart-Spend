@@ -149,3 +149,24 @@
 - [x] Create savings goals widget configuration
 - [x] Widget settings screen with enable/disable toggles
 - [x] Support both iOS and Android widget instructions
+
+## Receipt Photo Gallery (New)
+- [x] Create receipt storage system with photo management
+- [x] Build gallery screen with date-organized view
+- [x] Link receipts to expenses
+- [x] Add receipt detail view with zoom
+- [x] Implement receipt deletion
+
+## Spending Challenges (New)
+- [x] Create challenges store with progress tracking
+- [x] Build challenges screen with active/completed tabs
+- [x] Implement challenge types (no-spend, category limits, savings)
+- [x] Add achievement badges and streak tracking
+- [x] Create challenge completion notifications
+
+## Accounting Export (New)
+- [x] Implement CSV export for general use
+- [x] Add QIF export for QuickBooks/Quicken
+- [x] Add OFX export for bank-compatible format
+- [x] Support date range filtering
+- [x] Format exports for specific apps (Mint, YNAB)

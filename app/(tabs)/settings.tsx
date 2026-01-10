@@ -330,7 +330,7 @@ export default function SettingsScreen() {
             onPress={() => router.push("/widgets" as any)}
             style={({ pressed }) => [
               styles.settingRow,
-              { borderBottomWidth: 0 },
+              { borderBottomColor: colors.border },
               pressed && { opacity: 0.7 },
             ]}
           >
@@ -340,6 +340,42 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.settingRight}>
               <Text style={[styles.settingValue, { color: colors.muted }]}>Quick access</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/receipts" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomColor: colors.border },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="doc.text.image.fill" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Receipt Gallery</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>View all receipts</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
+          </Pressable>
+
+          <Pressable
+            onPress={() => router.push("/challenges" as any)}
+            style={({ pressed }) => [
+              styles.settingRow,
+              { borderBottomWidth: 0 },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <View style={styles.settingLeft}>
+              <IconSymbol name="flag.fill" size={22} color={colors.tint} />
+              <Text style={[styles.settingLabel, { color: colors.foreground }]}>Spending Challenges</Text>
+            </View>
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>Gamify savings</Text>
               <IconSymbol name="chevron.right" size={16} color={colors.muted} />
             </View>
           </Pressable>
@@ -413,7 +449,7 @@ export default function SettingsScreen() {
         <Text style={[styles.sectionHeader, { color: colors.muted }]}>DATA MANAGEMENT</Text>
         <View style={[styles.section, { backgroundColor: colors.surface }]}>
           <Pressable
-            onPress={handleExportData}
+            onPress={() => router.push("/export" as any)}
             style={({ pressed }) => [
               styles.settingRow,
               { borderBottomColor: colors.border },
@@ -424,7 +460,10 @@ export default function SettingsScreen() {
               <IconSymbol name="square.and.arrow.up" size={22} color={colors.tint} />
               <Text style={[styles.settingLabel, { color: colors.foreground }]}>Export Data</Text>
             </View>
-            <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            <View style={styles.settingRight}>
+              <Text style={[styles.settingValue, { color: colors.muted }]}>CSV, QIF, OFX</Text>
+              <IconSymbol name="chevron.right" size={16} color={colors.muted} />
+            </View>
           </Pressable>
 
           <Pressable

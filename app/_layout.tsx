@@ -97,6 +97,9 @@ export default function RootLayout() {
             <Stack.Screen name="split-expenses" options={{ presentation: "modal" }} />
             <Stack.Screen name="savings-goals" options={{ presentation: "modal" }} />
             <Stack.Screen name="widgets" options={{ presentation: "modal" }} />
+            <Stack.Screen name="receipts" options={{ presentation: "modal" }} />
+            <Stack.Screen name="challenges" options={{ presentation: "modal" }} />
+            <Stack.Screen name="export" options={{ presentation: "modal" }} />
             <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
             <Stack.Screen name="oauth/callback" />
           </Stack>

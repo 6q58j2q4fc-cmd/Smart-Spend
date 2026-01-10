@@ -69,6 +69,8 @@ const MAPPING = {
   "alarm.fill": "alarm",
   "target": "gps-fixed",
   "apps.iphone": "widgets",
+  "doc.text.image.fill": "receipt-long",
+  "flag.fill": "flag",
   "bell.badge.fill": "notifications-active",
   "repeat": "repeat",
 } as IconMapping;
